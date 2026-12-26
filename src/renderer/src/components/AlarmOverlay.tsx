@@ -95,7 +95,7 @@ export function AlarmOverlay({
         </p>
         {queueCount > 0 && (
           <p className="alarm-queue" data-testid="alarm-queue">
-            还有 {queueCount} 个提醒等待确认
+            之后还有 {queueCount} 个，会一个个来
           </p>
         )}
         <div className="alarm-actions">

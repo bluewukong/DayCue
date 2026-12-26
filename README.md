@@ -1,6 +1,7 @@
 # DayCue 日刻
 
-> **只记 24 小时内的事，确认完成就从今天消失的桌面厨房计时提醒。**
+> **想到一件事，输入一句话，剩下的交给 DayCue。**
+> Think it. Type it. Forget it. — **Quick Reminder Launcher · 用完即忘 · Quick Capture · 24 小时**
 
 一句话或一段语音记下——句子里有时间就直接用；没写时间时用输入框下方的连续滑杆设定多久后提醒（1 分钟为单位，最长 24 小时，默认 10 分钟）；顶部状态条为最近一条提醒显示倒计时与进度；到点响铃，点「完成了」后提醒从内存与磁盘彻底删除，只有「5 分钟后再提醒」会重置计时。
 
@@ -15,6 +16,26 @@
 | ![默认预览](docs/screenshots/03-default-preview.png) | ![响铃卡片](docs/screenshots/07-alarm-queue.png) |
 
 更多状态截图见 [`docs/screenshots/`](docs/screenshots/)（错误提示、语音聆听、单条响铃、最小尺寸 940×640）。
+
+---
+
+## 产品原则：用完即忘 · Quick Capture · 24 小时
+
+DayCue 不制造「管理提醒」的负担：不计数、不排序、不分类、不催你回顾，列表只是「已记下」的回执，到点叫你，完成就走。
+
+- **产品哲学：用完即忘**——记下一件 24 小时内的事，然后就可以忘掉它；到点提醒，确认完成即消失。
+- **交互入口：Quick Capture**——一句话（打字或语音）就是全部入口，不设表单、分类、优先级或设置页。
+- **产品边界：24 小时**——只记从现在起 24 小时内的一次性提醒；周期任务、长期日程、历史统计永久不在范围内。
+
+**新功能五问门控**（每次增加功能前逐条回答，详见 [`docs/product-principles.md`](docs/product-principles.md)）：
+
+1. 是否让创建提醒更简单？
+2. 是否让提醒更可靠？
+3. 是否减少用户需要记住的事情？
+4. 是否保持本地优先和隐私保护？
+5. 是否会让 DayCue 变得像一个传统任务管理软件？
+
+不能改善前四项、反而损害第五项的功能谨慎增加或不加；与「用完即忘」或 24 小时边界冲突的想法（历史、统计、周期、分类、协作、云账户）一票否决。
 
 ---
 
@@ -150,7 +171,7 @@ tests/unit/            208 个 Vitest 测试
 tests/e2e/             helpers.ts / app.spec.ts（19 场景）/ screenshots.spec.ts
 scripts/               generate-icons.py / build-voice-macos.sh / make-icns.sh / measure.mjs
 .github/workflows/ci.yml   Windows + macOS 矩阵（构建、测试、打包、产物上传）
-docs/                  screenshots/ / measurements.md / accessibility-audit.md / security-audit.md / verification.md
+docs/                  product-principles.md / screenshots/ / measurements.md / accessibility-audit.md / security-audit.md / verification.md
 ```
 
 **关键设计**：
@@ -180,7 +201,8 @@ docs/                  screenshots/ / measurements.md / accessibility-audit.md /
 
 所有规格、计划、任务、分析与验证记录都在 `.specify/` 下并以 Markdown 版本控制：
 
-- 项目宪法：[`.specify/memory/constitution.md`](.specify/memory/constitution.md)（v1.2.0：24 小时专注、输入即产品、确认即消失、可靠时间、可验证的简洁、小巧高效、双平台对等）
+- 项目宪法：[`.specify/memory/constitution.md`](.specify/memory/constitution.md)（v2.0.0：用完即忘、Quick Capture（输入即产品）、确认即消失、可靠时间、可验证的简洁、五问门控，以及小巧高效、双平台对等）
+- 产品原则：[`docs/product-principles.md`](docs/product-principles.md)（三个支柱、零管理负担清单、五问门控与示例判定）
 - 功能制品：[`.specify/features/001-ephemeral-reminders/`](.specify/features/001-ephemeral-reminders/)
   - 评估：`intake.md`、`research.md`（Part A 评估 + Part B 技术研究）、`problem.md`、`concept.md`、`decision.md`
   - 规格：`spec.md`（4 个用户故事、42 条 FR、11 条 SC、5 条 Clarifications）、`checklists/requirements.md`

@@ -256,7 +256,7 @@ export function App(): JSX.Element {
               void cancel(id)
             }}
           />
-          <footer className="microcopy">只记 24 小时 · 没写时间按滑杆时长 · 完成即消失</footer>
+          <footer className="microcopy">到点叫你，完成就走</footer>
         </main>
 
         {displayToast && (

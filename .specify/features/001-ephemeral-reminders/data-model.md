@@ -216,7 +216,7 @@ Reminder.timeSource    = schedule.timeSource
 |--------|------|------|
 | `getRingingQueue(reminders)` | `sortReminders(reminders.filter(r => r.status === 'ringing'))` | 响铃覆盖层当前项 = `[0]`；等待数 = `length - 1` |
 | `getNextScheduled(reminders)` | `sortReminders(reminders.filter(r => r.status === 'scheduled'))[0] ?? null` | 厨房计时盘展示对象（**不含** ringing；响铃时由覆盖层接管） |
-| `getScheduled(reminders)` | `sortReminders(reminders.filter(r => r.status === 'scheduled'))` | 「接下来」列表数据源 |
+| `getScheduled(reminders)` | `sortReminders(reminders.filter(r => r.status === 'scheduled'))` | 「已记下」列表数据源 |
 | `progressFraction(reminder, now)` | `clamp((reminder.dueAt − now) / (reminder.dueAt − reminder.timerStartedAt), 0, 1)`；若 `dueAt <= timerStartedAt` 返回 0 | 计时盘圆弧/旋钮比例（仅对 `scheduled` 有意义；`ringing` 时为 0） |
 | `remainingMs(reminder, now)` | `max(0, reminder.dueAt − now)` | 倒计时读数与相对时间 |
 

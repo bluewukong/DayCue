@@ -122,7 +122,7 @@ test('screenshot 07-alarm-queue', async () => {
     await createByEnter(page, '4 秒后 队列 B')
     await waitForAlarm(page, 12_000)
     await expect(page.getByTestId('alarm-title')).toHaveText('队列 A')
-    await expect(page.getByTestId('alarm-queue')).toHaveText('还有 1 个提醒等待确认', { timeout: 4000 })
+    await expect(page.getByTestId('alarm-queue')).toHaveText('之后还有 1 个，会一个个来', { timeout: 4000 })
     await settle(page, 260)
     await page.screenshot({ path: path.join(OUT, '07-alarm-queue.png'), omitBackground: true })
     await page.getByTestId('alarm-complete').click()

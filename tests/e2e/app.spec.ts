@@ -72,6 +72,9 @@ test.describe('DayCue E2E', () => {
       const row = rowByTitle(page, '关火')
       await expect(row).toBeVisible()
       await expect(row.getByTestId('row-relative')).toContainText('20 分钟后')
+      // The list is a quiet receipt, not a task manager: no counts, no ranking highlight.
+      await expect(page.locator('.upcoming-title')).toHaveText('已记下')
+      await expect(page.locator('.upcoming-count, .is-nearest')).toHaveCount(0)
       await expect(page.getByTestId('next-title')).toHaveText('关火')
       await expect(page.getByTestId('next-countdown')).toHaveText(/^(20:00|19:59)$/)
       const store = readStore(session.userData)
@@ -479,7 +482,7 @@ test.describe('DayCue E2E', () => {
       await createByEnter(page, '4 秒后 队列 B')
       await waitForAlarm(page, 10_000)
       await expect(page.getByTestId('alarm-title')).toHaveText('队列 A')
-      await expect(page.getByTestId('alarm-queue')).toHaveText('还有 1 个提醒等待确认', { timeout: 4000 })
+      await expect(page.getByTestId('alarm-queue')).toHaveText('之后还有 1 个，会一个个来', { timeout: 4000 })
       await page.getByTestId('alarm-complete').click()
       await expect(page.getByTestId('alarm-title')).toHaveText('队列 B')
       await expect(page.getByTestId('alarm-queue')).toHaveCount(0)

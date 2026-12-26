@@ -88,7 +88,7 @@ npm run typecheck      # tsc --noEmit（node + web 两份配置）
 | E2E-13 | 语音夹具正常路径（不自动创建） | 用 `DAYCUE_VOICE_FIXTURE='十分钟后关火'` 启动；点击 `mic-button`；等待输入框值变为 `十分钟后关火` | 聆听中按钮 `aria-pressed="true"` 且 `aria-label="停止语音输入"`；`composer-preview` 显示约 10 分钟后提醒「关火」；夹具自动 `end` 后按钮恢复 `aria-label="开始语音输入"`；列表仍为空（未自动创建）；按 Enter 后创建成功 |
 | E2E-14 | 语音混合草稿、立即回车与错误恢复 | 先输入 `20 分钟后`，再以 `DAYCUE_VOICE_FIXTURE='关火'` 启动并点击麦克风，待输入框为 `20 分钟后关火` 后按 Enter；另起一例以 `DAYCUE_VOICE_FIXTURE='!no-audio'` 启动，点击麦克风 | 第一例：输入框合并为 `20 分钟后关火`，预览有效，Enter 后成功创建「关火」；第二例：`composer-error` 显示 `没有检测到可用的麦克风，请检查设备后重试。`，按钮恢复可重试，输入框已有草稿保留，仍可打字创建 |
 | E2E-15 | 响铃焦点与推迟（加速夹具） | 以 `DAYCUE_E2E_SNOOZE_MS=2500` 启动；输入 `3 秒后推迟测试` 并回车；等待响铃；先断言默认焦点在 `alarm-complete` 且 `alarm-hint` 为 `按 Enter 完成`；按 `Tab` 聚焦 `alarm-snooze`（断言 `alarm-hint` 变为 `按 Enter 推迟`），按 Enter | 覆盖层暂时消失；列表出现 `推迟测试`，相对时间约 `2 秒后`/`3 秒后`；计时盘圆弧重置为满环并重新倒计时（E2E 加速下读数约 `00:03`/`00:02`；生产环境 5 分钟 / `05:00` 由服务层单测锁定）；约 2.5 秒后再次响铃，焦点回到 `alarm-complete` 且 `alarm-hint` 为 `按 Enter 完成`；直接按 Enter 完成后为空 |
-| E2E-16 | 多提醒排队 | 输入 `3 秒后 队列 A` 回车；输入 `4 秒后 队列 B` 回车；等待 A 响铃；等待 B 到期 | 首次卡片标题为 `队列 A`；队列提示出现 `还有 1 个提醒等待确认`；点击「完成了」后立即显示 `队列 B` 卡片；再完成，列表空、无覆盖层 |
+| E2E-16 | 多提醒排队 | 输入 `3 秒后 队列 A` 回车；输入 `4 秒后 队列 B` 回车；等待 A 响铃；等待 B 到期 | 首次卡片标题为 `队列 A`；队列提示出现 `之后还有 1 个，会一个个来`；点击「完成了」后立即显示 `队列 B` 卡片；再完成，列表空、无覆盖层 |
 | E2E-17 | 置顶切换与窗口最小尺寸 | 点击 `pin-button`；检查无报错；用 `electronApp.evaluate(({BrowserWindow}) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(940, 640); ... })` 调整窗口尺寸 | 置顶按钮 `aria-pressed` 在 `false/true` 间切换；940×640 下输入框、麦克风、发送、4 个胶囊、列表/空状态、页脚都可见（boundingBox 在视口内且互不重叠）；无横向滚动条（`document.documentElement.scrollWidth <= clientWidth`） |
 | E2E-18 | 损坏存储文件备份后空启动（读取异常降级） | 在启动前向该用例的临时 `DAYCUE_USER_DATA` 写入内容为 `{ not-json` 的 `reminders.json`，然后启动应用 | 应用正常启动不崩溃；`empty-state` 可见、无覆盖层；临时目录中出现 `reminders.corrupt-<epochMs>.json`（内容等于原始损坏文本）；`reminders.json` 不再阻塞后续操作；按 E2E-03 创建「交周报」成功且列表/计时盘正常（证明损坏已被安全隔离） |
 | E2E-19 | 保存失败保留草稿与可重试（写入异常降级） | 在启动前于临时 `DAYCUE_USER_DATA` 下创建**目录** `reminders.json.tmp`（使原子写临时文件必然失败，不改产品代码、不依赖只读权限）；启动后输入 `5 分钟后保存失败测试` 并回车；断言失败提示与草稿；删除 `reminders.json.tmp` 目录后再次按 Enter | 首次提交：`composer-error` 显示 `无法保存到本机，请检查磁盘空间或权限后重试。`；输入框仍保留 `5 分钟后保存失败测试`；列表仍空、`empty-state` 仍在、无该提醒显示；`reminders.json` 未被写入该条；移除阻塞后再次按 Enter：错误消失、提醒创建成功并出现在列表（随后取消清理） |
@@ -109,7 +109,7 @@ npm run typecheck      # tsc --noEmit（node + web 两份配置）
 | `04-error-preview.png` | 输入 `下周一 9 点开会` 后的错误提示（未提交） |
 | `05-listening.png` | 语音聆听中（夹具或测试钩子驱动；显示「正在听…」与按钮状态） |
 | `06-alarm.png` | 响铃覆盖层（单条，默认焦点在「完成了」） |
-| `07-alarm-queue.png` | 两条同时到点的排队响铃（显示「还有 1 个提醒等待确认」） |
+| `07-alarm-queue.png` | 两条同时到点的排队响铃（显示「之后还有 1 个，会一个个来」） |
 | `08-min-size.png` | 940×640 最小尺寸（活跃列表） |
 | `09-macos-*.png`（条件） | macOS 环境/CI 可运行时生成；本机 Windows 不伪造，缺失时在 verification 记录 |
 

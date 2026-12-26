@@ -97,7 +97,7 @@
   - listening：朱橙底、白/纸色图标、`aria-label="停止语音输入"`，脉冲光环动画（`@keyframes mic-pulse`，reduced-motion 关闭动画仅保留橙底）。
 - 发送按钮：`<button type="button" data-testid="send-button" aria-label="创建提醒">`，自绘 ArrowUp；可用时墨色底纸色图标（hover 变橙），禁用时浅纸底/低对比（`disabled`）；点击调用提交流程。
 - 快捷计时胶囊（仅 4 个，`data-testid="quick-chip-5|15|30|60"`；`aria-label="填入 5 分钟后提醒"` 等）：文本 `5 分钟`、`15 分钟`、`30 分钟`、`1 小时`；点击后设 `draft` 为 `5/15/30 分钟后提醒我` 或 `1 小时后提醒我`，清空 `voiceError`/`submitError`，聚焦输入框并将光标置于末尾（`setSelectionRange(len, len)`）；**不创建**、不自动提交；聆听/启动/提交中禁用（`disabled`）。前缀「快速计时」为普通文本，不可交互。
-- 页脚微文案（`UpcomingList` 之外底部）：`只记 24 小时 · 没写时间默认 10 分钟 · 完成即消失`；窄屏可两行；13px `--ink-faint`；`aria-hidden="false"` 普通文本。
+- 页脚微文案（`UpcomingList` 之外底部）：`到点叫你，完成就走`（只描述结果，不罗列规则）；13px `--ink-faint`；`aria-hidden="false"` 普通文本。
 
 ### 4.2 输入值、预览与状态行优先级
 
@@ -109,7 +109,7 @@
 | 2 | `submitError` 非空（创建失败） | `submitError` 文案（主进程 `message`） | 错误样式 |
 | 3 | `phase==='starting'` | `正在启动语音识别…` | 中性 `--ink-soft` |
 | 4 | `phase==='listening' && !hasFinal && interim===''` | `正在听… 说出提醒，例如「十分钟后关火」` | 中性，前缀波形/呼吸点（静态点可） |
-| 5 | `draft`/`liveText` 为「空」（空串、仅空白/标点） | `有时间直接用；没写时间默认 10 分钟后` | 提示样式 `--ink-faint`（`data-testid="composer-hint"`） |
+| 5 | `draft`/`liveText` 为「空」（空串、仅空白/标点） | `不写时间，{formatDurationMinutes(durationMinutes)}后提醒`（默认 `不写时间，10 分钟后提醒`；只描述结果，不解释规则） | 提示样式 `--ink-faint`（`data-testid="composer-hint"`） |
 | 6 | `!preview.ok`（非 empty） | `preview.message` | 错误样式；`data-testid="composer-error"` |
 | 7 | `preview.ok` | 橙点 + 预览文案（见 §4.3） | `data-testid="composer-preview"` |
 
@@ -158,14 +158,14 @@
 ## 5. 「接下来」列表（`UpcomingList`）
 
 - 数据：`getScheduled(reminders)`（仅 scheduled，规范排序）。
-- 标题行：左侧 `接下来`（Noto Sans SC 600，22px）+ 数量 `N 个`（12px `--ink-faint`，`data-testid="list-count"`）；无提醒时数量可隐藏。
+- 标题行：左侧 `已记下`（Noto Sans SC 600，20px）；列表只是回执，**不显示待办数量**（无 `list-count`），不提供排序/分类/优先级/批量操作。
 - 列表容器 `data-testid="upcoming-list"`：`overflow-y: auto`；`role="list"`（或 `<ul>`）；无分页/虚拟滚动（≤100 条预期；DOM 足够轻）。
 - 行（`data-testid="reminder-row"`，`data-reminder-id="{id}"`，`role="listitem"`）：
-  - 左列（约 64px）：钟点 `HH:mm`（Fraunces 600，23px；首行/最近行用 `--accent-deep`，其余 `--ink`）；下方日期小标签 `今天`/`明天`（11px `--ink-faint`；`data-testid="row-day"`）。
-  - 中列（flex 1，min-width 0）：标题（Noto Sans SC 550/600，16.5px，单行省略，`title` 属性完整）；下方相对时间 `data-testid="row-relative"`（12.5px；首行/最近行 `--accent-deep`，其余 `--ink-soft`）。
+  - 左列（约 64px）：钟点 `HH:mm`（Fraunces 600，23px，统一 `--ink`，无最近行高亮）；下方日期小标签 `今天`/`明天`（11px `--ink-faint`；`data-testid="row-day"`）。
+  - 中列（flex 1，min-width 0）：标题（Noto Sans SC 550/600，16px，单行省略，`title` 属性完整）；下方相对时间 `data-testid="row-relative"`（12.5px，统一 `--ink-soft`，无最近行强调）。
   - 右列：取消按钮（自绘 X，30px 圆形，`data-testid="cancel-button"`，`aria-label="取消提醒：{title}"`）；默认 `opacity:0`（鼠标可点区域仍占位），行 `:hover`、`:focus-within` 或按钮 `:focus-visible` 时 `opacity:1`；触摸/键盘始终可聚焦。点击调用 `cancel(id)`（无确认）；处理中禁用该按钮（`busyActionId === id`）。
   - 行间 1px `--line` 分隔；整行 hover 使用 `--card`/纸白浅底（圆角 12px，左右负 margin 8px + padding 8px）。
-- 空状态（`data-testid="empty-state"`）：居中的极简插画（自绘 48px 空环/小橙点）+ 主句 `接下来还没有提醒` + 副句 `说一件 24 小时内的事，到点后再见。`；`--ink-soft`/`--ink-faint`；不显示按钮。
+- 空状态（`data-testid="empty-state"`）：居中的极简插画（自绘 48px 空环/小橙点）+ 主句 `还没有记下什么` + 副句 `说一件 24 小时内的事，到点后再见。`；`--ink-soft`/`--ink-faint`；不显示按钮。
 - 头图/说明：无其他列（不显示优先级/标签/日期完整格式）。
 - 相对时间格式：`formatRelativeShort(ms)`（`ms > 0` 时按**向上取整**，与倒计时/预览一致，避免创建后立刻从 20 变成 19）：`totalSec = Math.ceil(ms / 1000)`；`totalMin = Math.ceil(ms / 60_000)`；
   - `ms <= 0` → `已到时间`；
@@ -190,7 +190,7 @@
     <p class="alarm-eyebrow">到时间了</p>
     <h2 id="alarm-title" data-testid="alarm-title">{title}</h2>
     <p id="alarm-due" data-testid="alarm-due">原定 {HH:mm} 提醒</p>
-    {remainingCount > 0 && <p class="alarm-queue" data-testid="alarm-queue">还有 {remainingCount} 个提醒等待确认</p>}
+    {remainingCount > 0 && <p class="alarm-queue" data-testid="alarm-queue">之后还有 {remainingCount} 个，会一个个来</p>}
     <button data-testid="alarm-complete" class="alarm-primary">✓ 完成了</button>
     <button data-testid="alarm-snooze" class="alarm-secondary">↻ 5 分钟后再提醒</button>
     <p class="alarm-hint" data-testid="alarm-hint" aria-hidden="true">{hintText}</p>
@@ -198,7 +198,7 @@
 </div>
 ```
 
-- 文案精确：`到时间了`、`原定 {HH:mm} 提醒`、`还有 {N} 个提醒等待确认`（仅 N>0 时显示）、`完成了`、`5 分钟后再提醒`；`{hintText}` 为**焦点感知提示**：焦点在「完成了」或尚未进入按钮时显示 `按 Enter 完成`，焦点在「5 分钟后再提醒」时显示 `按 Enter 推迟`。按钮内图标为装饰（自绘 Check / TimerReset），`textContent` 仍以中文文案为主（E2E 用 `getByRole('button', {name:/完成了/})`）。
+- 文案精确：`到时间了`、`原定 {HH:mm} 提醒`、`之后还有 {N} 个，会一个个来`（仅 N>0 时显示，不把响铃说成待确认队列）、`完成了`、`5 分钟后再提醒`；`{hintText}` 为**焦点感知提示**：焦点在「完成了」或尚未进入按钮时显示 `按 Enter 完成`，焦点在「5 分钟后再提醒」时显示 `按 Enter 推迟`。按钮内图标为装饰（自绘 Check / TimerReset），`textContent` 仍以中文文案为主（E2E 用 `getByRole('button', {name:/完成了/})`）。
 - **交互**：
   - 出现或 `active.id` 变化时：记录当前 `document.activeElement`，把焦点移到 `alarm-complete`；卡片挂载期间 `.app-shell` 设 `inert` 与 `aria-hidden="true"`；`Tab`/`Shift+Tab` 在 `[alarm-snooze, alarm-complete]` 两个按钮间循环（焦点陷阱）。
   - Enter：默认焦点在 `alarm-complete` → 触发完成；若焦点在 `alarm-snooze` → 触发推迟。不要额外注册会与按钮默认激活冲突的全局 Enter 处理器（使用原生 button 的 Enter 行为即可；E2E 验证默认焦点与 Tab 切换）。

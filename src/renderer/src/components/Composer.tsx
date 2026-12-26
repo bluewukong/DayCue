@@ -90,7 +90,7 @@ export function Composer({
   } else if (blank) {
     status = (
       <span className="status-hint" data-testid="composer-hint">
-        没写时间就按滑杆选的 {formatDurationMinutes(durationMinutes)} 提醒
+        不写时间，{formatDurationMinutes(durationMinutes)}后提醒
       </span>
     )
   } else if (!preview.ok) {

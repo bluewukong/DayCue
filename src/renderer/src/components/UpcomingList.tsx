@@ -25,7 +25,7 @@ function EmptyState(): JSX.Element {
         />
         <circle cx="32" cy="32" r="4" fill="#EB5737" opacity="0.85" />
       </svg>
-      <p className="empty-title">接下来还没有提醒</p>
+      <p className="empty-title">还没有记下什么</p>
       <p className="empty-sub">说一件 24 小时内的事，到点后再见。</p>
     </div>
   )
@@ -38,26 +38,21 @@ export function UpcomingList({
   onCancel
 }: UpcomingListProps): JSX.Element {
   return (
-    <section className="upcoming" aria-label="接下来">
+    <section className="upcoming" aria-label="已记下">
       <div className="upcoming-header">
-        <h2 className="upcoming-title">接下来</h2>
-        {reminders.length > 0 && (
-          <span className="upcoming-count" data-testid="list-count">
-            {reminders.length} 个
-          </span>
-        )}
+        <h2 className="upcoming-title">已记下</h2>
       </div>
       <div className="upcoming-scroll" data-testid="upcoming-list">
         {reminders.length === 0 ? (
           <EmptyState />
         ) : (
           <ul className="reminder-list">
-            {reminders.map((r, index) => {
+            {reminders.map((r) => {
               const relative = formatRelativeShort(r.dueAt - now)
               return (
                 <li
                   key={r.id}
-                  className={`reminder-row${index === 0 ? ' is-nearest' : ''}`}
+                  className="reminder-row"
                   data-testid="reminder-row"
                   data-reminder-id={r.id}
                 >
