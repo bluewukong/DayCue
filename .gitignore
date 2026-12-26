@@ -1,0 +1,14 @@
+node_modules/
+out/
+dist/
+*.log
+*.tsbuildinfo
+.env*
+.DS_Store
+Thumbs.db
+resources/voice/daycue-dictation-macos
+test-results/
+playwright-report/
+docs/screenshots/*.tmp*
+__pycache__/
+*.pyc

@@ -1,0 +1,68 @@
+appId: com.daycue.app
+productName: DayCue
+copyright: Copyright © 2026 DayCue
+
+# Reuse the Electron binary already installed by npm (avoids re-downloading a
+# second copy and makes offline/CI packaging deterministic).
+electronDist: node_modules/electron/dist
+
+directories:
+  output: dist
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources/voice
+    to: voice
+    filter:
+      - "**/*"
+  - from: resources/tray.png
+    to: tray.png
+  - from: resources/trayTemplate.png
+    to: trayTemplate.png
+  - from: resources/trayTemplate@2x.png
+    to: trayTemplate@2x.png
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+  artifactName: DayCue-${version}-Setup.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DayCue
+  uninstallDisplayName: DayCue
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+
+mac:
+  category: public.app-category.productivity
+  icon: resources/icon.icns
+  identity: null
+  hardenedRuntime: false
+  artifactName: DayCue-${version}-${arch}.${ext}
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  extendInfo:
+    NSMicrophoneUsageDescription: DayCue 使用麦克风把你说的提醒转成文字；录音不会被保存。
+    NSSpeechRecognitionUsageDescription: DayCue 使用系统语音识别把语音转成提醒文字，优先在本机完成。
+
+dmg:
+  title: DayCue ${version}

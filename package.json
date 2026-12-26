@@ -1,0 +1,45 @@
+{
+  "name": "daycue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DayCue 日刻 — 24 小时内的桌面轻提醒",
+  "main": "out/main/index.js",
+  "author": "DayCue",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron out/main/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test tests/e2e/app.spec.ts",
+    "screenshots": "npm run build && playwright test tests/e2e/screenshots.spec.ts",
+    "verify": "npm run typecheck && npm run test && npm run build && playwright test tests/e2e/app.spec.ts",
+    "icons": "python scripts/generate-icons.py",
+    "voice:mac": "bash scripts/build-voice-macos.sh",
+    "package:dir": "npm run build && electron-builder --dir",
+    "package:win": "npm run build && electron-builder --win nsis --x64",
+    "package:mac": "npm run build && bash scripts/build-voice-macos.sh && bash scripts/make-icns.sh && electron-builder --mac dmg zip --x64 --arm64"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "6.0.0",
+    "@fontsource-variable/noto-sans-sc": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "33.4.11",
+    "electron-builder": "26.18.0",
+    "electron-vite": "5.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

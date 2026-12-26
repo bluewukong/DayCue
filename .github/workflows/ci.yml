@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (x64)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: E2E tests (Playwright Electron)
+        run: npx playwright test tests/e2e/app.spec.ts
+
+      - name: Screenshots (Windows states)
+        run: npx playwright test tests/e2e/screenshots.spec.ts
+
+      - name: Package NSIS installer
+        run: npm run package:win
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daycue-windows
+          if-no-files-found: warn
+          path: |
+            dist/*.exe
+            dist/win-unpacked/resources/**
+            docs/screenshots/*.png
+            test-results/**
+
+  macos:
+    name: macOS (x64 + arm64)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build macOS on-device dictation helper
+        run: npm run voice:mac
+
+      - name: Build
+        run: npm run build
+
+      - name: Generate icon.icns
+        run: bash scripts/make-icns.sh
+
+      - name: Package DMG + ZIP (x64 and arm64, unsigned)
+        run: npx electron-builder --mac dmg zip --x64 --arm64
+
+      # macOS runners may not provide a GUI/WindowServer session. Failures here are
+      # recorded (non-blocking) and must be verified on real macOS hardware; see
+      # quickstart.md §7.2 and docs/verification.md.
+      - name: E2E smoke (macOS, non-blocking, recorded)
+        continue-on-error: true
+        run: npx playwright test tests/e2e/app.spec.ts
+
+      - name: Screenshots (macOS, non-blocking, recorded)
+        continue-on-error: true
+        run: npx playwright test tests/e2e/screenshots.spec.ts
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daycue-macos
+          if-no-files-found: warn
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            resources/icon.icns
+            docs/screenshots/*.png
+            test-results/**

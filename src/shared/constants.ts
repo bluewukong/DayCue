@@ -1,0 +1,16 @@
+export const SCHEMA_VERSION = 1
+export const HORIZON_MS = 86_400_000
+export const DEFAULT_DURATION_MS = 600_000
+export const DEFAULT_DURATION_MINUTES = 10
+export const SNOOZE_MS = 300_000
+export const SNOOZE_MINUTES = 5
+export const MAX_INPUT_CODE_POINTS = 120
+export const MAX_TITLE_CODE_POINTS = 60
+export const TICK_MS = 250
+export const VOICE_SILENCE_AUTO_END_MS = 1_500
+export const VOICE_NO_FINAL_TIMEOUT_MS = 15_000
+export const CHIME_LOOP_MS = 4_000
+export const DEFAULT_TITLE_TIMED = '计时结束'
+export const DEFAULT_TITLE_CLOCK = '提醒'
+export const SNOOZE_MS_MIN_E2E = 500
+export const SNOOZE_MS_MAX_E2E = 60_000
